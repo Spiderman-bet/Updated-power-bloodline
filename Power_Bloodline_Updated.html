@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Power Bloodline">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Power Bloodline Mobile</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d0e14;color:#f2f2f2;font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+.app{max-width:700px;margin:auto;min-height:100vh;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:#151722ee;backdrop-filter:blur(10px);padding:13px 14px;border-bottom:1px solid #292b38}
+h1{font-size:21px;margin:0}.sub{font-size:12px;color:#999}
+nav{display:flex;gap:6px;overflow:auto;padding:9px 10px;background:#101119;position:sticky;top:59px;z-index:4}
+nav button{flex:1;min-width:82px}
+button{border:1px solid #3a3d4b;background:#252836;color:#fff;border-radius:12px;padding:13px 12px;font-size:15px;font-weight:650;touch-action:manipulation}
+button:active{transform:scale(.97);background:#333648}
+.good{background:#285b36}.gold{background:#65531c}.red{background:#642d31}
+.page{display:none;padding:12px}.page.active{display:block}
+.card{background:#181a24;border:1px solid #292c39;border-radius:15px;padding:14px;margin-bottom:11px}
+.stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #292c39}.stat:last-child{border:0}
+.big{font-size:29px;font-weight:800}.muted{color:#999}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.char{padding:11px;border:1px solid #303341;border-radius:12px;margin-bottom:7px;background:#141620}
+.char.sel{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37}
+.char b{font-size:16px}.badge{display:inline-block;font-size:11px;background:#303341;padding:3px 6px;border-radius:8px;margin:2px}
+.bar{height:10px;background:#30323d;border-radius:10px;overflow:hidden;margin:8px 0}.fill{height:100%;background:#d5b64a}
+.log{max-height:220px;overflow:auto;font-size:13px}.log div{padding:5px 0;border-bottom:1px solid #242632}
+.small{font-size:12px}.row{display:flex;gap:7px;align-items:center}.row>*{flex:1}
+input,select{width:100%;background:#101119;color:#fff;border:1px solid #3a3d4b;border-radius:10px;padding:11px;font-size:16px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.statbox{background:#101119;border:1px solid #303341;border-radius:10px;padding:9px}
+.statbox .label{font-size:11px;color:#999}.statbox .value{font-size:17px;font-weight:750;margin-top:2px}
+.tree{overflow:auto;padding:5px 0 10px}
+.treegen{margin-bottom:12px}
+.treegen>h4{margin:0 0 7px;color:#d5b64a}
+.treechildren{display:flex;flex-wrap:wrap;gap:7px;padding-left:8px}
+.treeitem{min-width:150px;flex:1;max-width:240px}
+.progress{font-size:11px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>⚡ Power Bloodline</h1><div class="sub">Mobile sandbox prototype • train → create → evolve → surpass</div></header>
+<nav>
+<button onclick="tab('home')">🏠 Home</button>
+<button onclick="tab('train')">🥊 Train</button>
+<button onclick="tab('world')">🌎 World</button>
+<button onclick="tab('blood')">🧬 Bloodline</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card" id="hero"></div>
+<div class="card"><h3>Characters</h3><div id="chars"></div></div>
+<div class="card"><h3>Family Tree</h3><div class="tree" id="homeTree"></div></div>
+</section>
+
+<section id="train" class="page">
+<div class="card" id="trainer"></div>
+<div class="grid2">
+<button class="good" onclick="train(1)">🥊 Train ×1</button>
+<button class="good" onclick="train(10)">🥊 Train ×10</button>
+<button onclick="train(100)">🥊 Train ×100</button>
+<button onclick="meditate()">🧘 Meditate</button>
+</div>
+<div class="card">
+<h3>Training Fight</h3>
+<div class="small muted">Pair two living characters. Both gain EXP and improve endurance and willpower. The stronger fighter does not injure the weaker one.</div>
+<div style="margin-top:9px"><label class="small">Fighter 1</label><select id="spar1"></select></div>
+<div style="margin-top:9px"><label class="small">Fighter 2</label><select id="spar2"></select></div>
+<button class="gold" style="width:100%;margin-top:9px" onclick="trainingFight()">🥊 Start Training Fight</button>
+</div>
+<div class="card"><div class="muted">Normal training gives EXP. Leveling increases core stats. Traits can change how quickly a character grows.</div></div>
+</section>
+
+<section id="world" class="page">
+<div class="card" id="battle"></div>
+<div class="grid2">
+<button class="gold" onclick="fight()">⚔️ Fight</button>
+<button onclick="spawn()">👹 Spawn Stronger</button>
+<button onclick="transform()">⚡ Transform</button>
+<button onclick="createDesc()">🧬 Descendant</button>
+</div>
+<div class="card">
+<label class="small">Adjust current monster power</label>
+<div class="row" style="margin-top:8px">
+<input id="mult" type="number" min="0.1" max="100" step="0.1" value="1" aria-label="Monster power multiplier" onkeydown="if(event.key==='Enter')applyMultiplier()">
+<button class="gold" onclick="applyMultiplier()">✓ Confirm</button>
+</div>
+<div class="grid3" style="margin-top:8px">
+<button onclick="setMult(.1)">0.1×</button><button onclick="setMult(.25)">0.25×</button>
+<button onclick="setMult(.5)">0.5×</button><button onclick="setMult(1)">1×</button>
+<button onclick="setMult(2)">2×</button><button onclick="setMult(5)">5×</button>
+</div>
+<div class="small muted" style="margin-top:9px">Change the current monster's power before the fight. Losing to a stronger monster no longer gives a free power increase.</div>
+</div>
+</section>
+
+<section id="blood" class="page">
+<div class="card"><h3>Bloodline</h3><div id="tree"></div></div>
+<div class="card"><h3>Event Log</h3><div class="log" id="log"></div></div>
+<div class="grid2"><button onclick="save()">💾 Save</button><button class="red" onclick="resetGame()">Reset</button></div>
+</section>
+</div>
+
+<script>
+const TRAITS={
+"Fast Learner":{exp:1.25,desc:"+25% EXP"},
+"Prodigy":{exp:1.5,desc:"+50% EXP"},
+"Quick Study":{exp:1.15,desc:"+15% EXP"},
+"Powerhouse":{dmg:1.12,desc:"+12% damage"},
+"Tank":{hp:1.15,def:1.12,desc:"+15% HP, +12% defense"},
+"Iron Skin":{def:1.18,desc:"+18% defense"},
+"Swift":{speed:1.15,desc:"+15% speed"},
+"Speed Demon":{speed:1.25,desc:"+25% speed"},
+"Ki Adept":{ki:1.2,desc:"+20% ki"},
+"Ki Master":{ki:1.35,desc:"+35% ki"},
+"Enduring":{endurance:1.2,desc:"+20% endurance growth"},
+"Strong Will":{willpower:1.2,desc:"+20% willpower growth"},
+"Battle Hardened":{exp:1.1,endurance:1.15,desc:"+10% EXP, +15% endurance growth"},
+"Regenerator":{hp:1.08,desc:"+8% HP"},
+"Glass Cannon":{dmg:1.2,hp:.9,def:.9,desc:"+20% damage, -10% HP and defense"},
+"Balanced":{all:1.05,desc:"+5% core stats"},
+"Mutation":{random:1,desc:"Random stat bias"},
+"Founder":{all:1.02,desc:"+2% core stats"}
+};
+
+const TRAIT_NAMES=Object.keys(TRAITS);
+
+const starter={
+next:3,selected:1,enemy:500,
+chars:[
+{id:1,name:"Demon King",parent:null,gen:0,power:1000,pot:1,form:"Base",wins:0,level:1,exp:0,expNext:100,
+stats:{hp:100,dmg:20,defense:10,ki:50,speed:10,endurance:10,willpower:10},traits:["Founder"]},
+{id:2,name:"Henchman",parent:1,gen:1,power:80,pot:.82,form:"Base",wins:0,level:1,exp:0,expNext:100,
+stats:{hp:80,dmg:16,defense:8,ki:40,speed:12,endurance:11,willpower:8},traits:["Fast Learner"]}
+],
+logs:["The Demon King awakens. Train your bloodline."]
+};
+
+let g=JSON.parse(localStorage.getItem("pbs_mobile")||"null")||starter;
+
+function normalize(){
+g.chars.forEach(x=>{
+if(!x.level)x.level=1;
+if(x.exp==null)x.exp=0;
+if(!x.expNext)x.expNext=100;
+if(!x.stats)x.stats={hp:100,dmg:20,defense:10,ki:50,speed:10,endurance:10,willpower:10};
+if(x.stats.endurance==null)x.stats.endurance=10;
+if(x.stats.willpower==null)x.stats.willpower=10;
+if(!x.traits)x.traits=[];
+});
+}
+normalize();
+
+function c(){return g.chars.find(x=>x.id===g.selected)}
+function num(x){return Math.floor(x).toLocaleString()}
+function log(x){g.logs.unshift(x);g.logs=g.logs.slice(0,100);render()}
+function tab(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
+function getMultiplier(){let v=parseFloat(document.getElementById("mult")?.value);if(!Number.isFinite(v))v=1;return Math.max(.1,Math.min(100,v))}
+function setMult(v){let i=document.getElementById("mult");if(i)i.value=v}
+
+function applyMultiplier(){
+let m=getMultiplier();
+g.enemy=Math.max(1,Math.floor(g.enemy*m));
+let i=document.getElementById("mult");if(i)i.value=1;
+log(`Current monster power changed by ${m.toFixed(2)}× → ${num(g.enemy)} PL.`);
+}
+
+function traitFactor(x,key){
+let f=1;
+x.traits.forEach(t=>{
+let tr=TRAITS[t];
+if(!tr)return;
+if(tr[key])f*=tr[key];
+if(tr.all&&["hp","dmg","defense","ki","speed"].includes(key))f*=tr.all;
+});
+return f;
+}
+
+function addExp(x,amount){
+x.exp+=amount;
+let levels=0;
+while(x.exp>=x.expNext){
+x.exp-=x.expNext;
+x.level++;
+x.expNext=Math.floor(100*Math.pow(x.level,1.22));
+levelUp(x);
+levels++;
+}
+return levels;
+}
+
+function levelUp(x){
+let growth={
+hp:10,dmg:2,defense:1.5,ki:5,speed:1.2,endurance:1.5,willpower:1.5
+};
+Object.keys(growth).forEach(k=>{
+let factor=traitFactor(x,k);
+if(k==="endurance"||k==="willpower")factor=traitFactor(x,k);
+x.stats[k]+=growth[k]*factor;
+});
+x.power+=Math.floor(25+x.level*8);
+log(`${x.name} reached Level ${x.level}. Core stats increased.`);
+}
+
+function renderStats(x){
+return `<div class="statgrid">
+<div class="statbox"><div class="label">HP</div><div class="value">${num(x.stats.hp)}</div></div>
+<div class="statbox"><div class="label">Damage</div><div class="value">${num(x.stats.dmg)}</div></div>
+<div class="statbox"><div class="label">Defense</div><div class="value">${num(x.stats.defense)}</div></div>
+<div class="statbox"><div class="label">Ki</div><div class="value">${num(x.stats.ki)}</div></div>
+<div class="statbox"><div class="label">Speed</div><div class="value">${num(x.stats.speed)}</div></div>
+<div class="statbox"><div class="label">Endurance</div><div class="value">${num(x.stats.endurance)}</div></div>
+<div class="statbox"><div class="label">Willpower</div><div class="value">${num(x.stats.willpower)}</div></div>
+</div>`;
+}
+
+function renderCharacterCard(x,compact=false){
+let selected=x.id===g.selected;
+return `<div class="char ${selected?'sel':''}" onclick="selectC(${x.id})">
+<b>${x.name}</b><br>
+<span class="small">Gen ${x.gen} • Level ${x.level} • ${num(x.power)} PL</span>
+${compact?"":renderStats(x)+`<div style="margin-top:8px">${x.traits.map(t=>`<span class="badge">${t}</span>`).join("")}</div>`}
+</div>`;
+}
+
+function renderHero(x){
+let deleteButton=x.id===1?"":`<button class="red" style="width:100%;margin-top:9px" onclick="deleteSelected()">🗑️ Delete Character</button>`;
+document.getElementById("hero").innerHTML=
+`<div class="muted">Selected warrior</div>
+<div class="big">${x.name}</div>
+<div class="stat"><b>Level</b><b>${x.level}</b></div>
+<div class="stat"><b>Power Level</b><b>${num(x.power)}</b></div>
+<div class="stat"><span>EXP</span><span>${num(x.exp)} / ${num(x.expNext)}</span></div>
+<div class="bar"><div class="fill" style="width:${Math.min(100,x.exp/x.expNext*100)}%"></div></div>
+<div class="stat"><span>Potential</span><span>${(x.pot*100).toFixed(1)}%</span></div>
+<div class="stat"><span>Generation</span><span>${x.gen}</span></div>
+<div class="stat"><span>Form</span><span>${x.form}</span></div>
+${renderStats(x)}
+<div style="margin-top:8px">${x.traits.map(t=>`<span class="badge">${t}</span>`).join("")}</div>
+${deleteButton}`;
+}
+
+function renderSparring(){
+let a=document.getElementById("spar1"),b=document.getElementById("spar2");
+if(!a||!b)return;
+let oldA=a.value,oldB=b.value;
+a.innerHTML=g.chars.map(x=>`<option value="${x.id}">${x.name} • Lv ${x.level}</option>`).join("");
+b.innerHTML=g.chars.map(x=>`<option value="${x.id}">${x.name} • Lv ${x.level}</option>`).join("");
+if(g.chars.some(x=>String(x.id)===oldA))a.value=oldA;else a.value=g.selected;
+if(g.chars.some(x=>String(x.id)===oldB))b.value=oldB;else b.value=g.chars.find(x=>x.id!==g.selected)?.id||g.selected;
+}
+
+function renderTree(containerId){
+let root=document.getElementById(containerId);
+if(!root)return;
+let gens={};
+g.chars.forEach(x=>(gens[x.gen]??=[]).push(x));
+root.innerHTML=Object.keys(gens).sort((a,b)=>a-b).map(gen=>{
+let people=gens[gen].map(x=>`<div class="treeitem">${renderCharacterCard(x,true)}</div>`).join("");
+return `<div class="treegen"><h4>Generation ${gen}</h4><div class="treechildren">${people}</div></div>`;
+}).join("");
+}
+
+function render(){
+let x=c();
+if(!x){g.selected=g.chars[0]?.id; x=c();}
+renderHero(x);
+
+document.getElementById("trainer").innerHTML=
+`<div class="muted">Training</div>
+<div class="big">${num(x.power)} PL</div>
+<div class="stat"><span>Level</span><b>${x.level}</b></div>
+<div class="stat"><span>EXP</span><span>${num(x.exp)} / ${num(x.expNext)}</span></div>
+<div class="bar"><div class="fill" style="width:${Math.min(100,x.exp/x.expNext*100)}%"></div></div>
+<div style="margin-top:8px">${x.traits.map(t=>`<span class="badge">${t}</span>`).join("")}</div>`;
+
+document.getElementById("chars").innerHTML=g.chars.map(x=>renderCharacterCard(x,false)).join("");
+
+let e=g.enemy;
+document.getElementById("battle").innerHTML=
+`<h3>World Threat</h3><div class="muted">Current monster</div><div class="big">${num(e)} PL</div>
+<div class="stat"><span>Your fighter</span><b>${num(x.power)} PL</b></div>
+<div class="bar"><div class="fill" style="width:${Math.min(100,x.power/e*100)}%"></div></div>
+<div class="small muted">${x.power>=e?"You should be able to defeat this enemy.":"This enemy is stronger than your current fighter. Losing will not grant a Zenkai."}</div>`;
+
+renderTree("homeTree");
+renderTree("tree");
+renderSparring();
+
+document.getElementById("log").innerHTML=g.logs.map(x=>`<div>• ${x}</div>`).join("");
+localStorage.setItem("pbs_mobile",JSON.stringify(g));
+}
+
+function selectC(id){g.selected=id;tab("home")}
+
+function train(times){
+let x=c();
+let base=20+x.level*3;
+let expGain=Math.floor(base*times*traitFactor(x,"exp"));
+let levels=addExp(x,expGain);
+x.power+=Math.floor(expGain*.5);
+log(`${x.name} trained ×${times}: +${num(expGain)} EXP${levels?`, reached Level ${x.level}`:"."}`);
+}
+
+function meditate(){
+let x=c();
+x.pot=Math.min(2,x.pot+.002);
+x.stats.willpower+=.25*traitFactor(x,"willpower");
+x.power*=1.01;
+log(`${x.name} meditated. Potential → ${(x.pot*100).toFixed(1)}%.`);
+}
+
+function trainingFight(){
+let a=g.chars.find(x=>x.id===+document.getElementById("spar1").value);
+let b=g.chars.find(x=>x.id===+document.getElementById("spar2").value);
+if(!a||!b||a.id===b.id){log("Choose two different characters for a training fight.");return}
+let total=35+Math.floor((a.level+b.level)*2);
+let aExp=Math.floor(total*traitFactor(a,"exp"));
+let bExp=Math.floor(total*traitFactor(b,"exp"));
+let aEnd=3*traitFactor(a,"endurance"),bEnd=3*traitFactor(b,"endurance");
+let aWill=2*traitFactor(a,"willpower"),bWill=2*traitFactor(b,"willpower");
+a.stats.endurance+=aEnd;b.stats.endurance+=bEnd;
+a.stats.willpower+=aWill;b.stats.willpower+=bWill;
+let al=addExp(a,aExp),bl=addExp(b,bExp);
+a.power+=Math.floor(aExp*.35);b.power+=Math.floor(bExp*.35);
+log(`${a.name} and ${b.name} completed a training fight. ${a.name}: +${aExp} EXP. ${b.name}: +${bExp} EXP. Endurance and willpower increased.${al||bl?` Levels: ${a.name} ${a.level}, ${b.name} ${b.level}.`:""}`);
+}
+
+function spawn(){
+g.enemy=Math.floor(g.enemy*(1.35+Math.random()*.7));
+log(`A stronger enemy appeared: ${num(g.enemy)} PL.`);
+}
+
+function fight(){
+let x=c(),e=g.enemy;
+if(x.power>=e){
+let gain=Math.max(10,e*.18);
+let expGain=Math.floor(Math.max(25,e*.06)*traitFactor(x,"exp"));
+x.power+=gain;
+x.wins++;
+let levels=addExp(x,expGain);
+g.enemy=Math.floor(g.enemy*(1.12+Math.random()*.18));
+if(x.wins%5===0)x.pot=Math.min(2,x.pot+.03);
+log(`${x.name} defeated the ${num(e)} PL monster. +${num(expGain)} EXP and +${num(gain)} PL.${levels?` Reached Level ${x.level}.`:""}`);
+}else{
+let potentialGain=.002*traitFactor(x,"willpower");
+x.pot=Math.min(2,x.pot+potentialGain);
+log(`${x.name} was defeated by the ${num(e)} PL monster. No Zenkai. Potential increased slightly to ${(x.pot*100).toFixed(1)}%.`);
+}
+render();
+}
+
+function createDesc(){
+let p=c();
+let names=["Adept","Warrior","Prodigy","Heir","Destroyer","Sage","Mutant","Champion"];
+let name=names[Math.floor(Math.random()*names.length)]+" "+g.next;
+let pot=Math.max(.25,Math.min(2,p.pot*(.8+Math.random()*.35)));
+let power=Math.max(10,p.power*(.015+Math.random()*.03));
+let inherited=p.traits[Math.floor(Math.random()*p.traits.length)]||"Inherited";
+let traits=[inherited];
+if(Math.random()<.2)traits.push(TRAIT_NAMES[Math.floor(Math.random()*TRAIT_NAMES.length)]);
+if(Math.random()<.15)traits.push("Mutation");
+traits=[...new Set(traits)];
+let scale=.15+Math.random()*.1;
+let stats={
+hp:Math.max(20,p.stats.hp*scale),
+dmg:Math.max(4,p.stats.dmg*scale),
+defense:Math.max(2,p.stats.defense*scale),
+ki:Math.max(10,p.stats.ki*scale),
+speed:Math.max(3,p.stats.speed*(.8+Math.random()*.4)),
+endurance:Math.max(3,p.stats.endurance*scale),
+willpower:Math.max(3,p.stats.willpower*scale)
+};
+let z={id:g.next++,name,parent:p.id,gen:p.gen+1,power,pot,form:"Base",wins:0,level:1,exp:0,expNext:100,stats,traits};
+g.chars.push(z);g.selected=z.id;
+log(`${z.name} was born into ${p.name}'s bloodline. Potential ${(pot*100).toFixed(1)}%. Traits: ${traits.join(", ")}.`);
+}
+
+function transform(){
+let x=c(),ts=[1e4,1e6,1e8,1e10,1e12],fs=["Awakened","Ascended","Divine","Transcendent","Limitless"],
+i=ts.findIndex(v=>x.power>=v);
+if(i<0){log(`${x.name} needs more power to transform.`);return}
+if(x.form===fs[i]){log(`${x.name} is already ${fs[i]}.`);return}
+x.form=fs[i];x.power*=[2,5,12,30,100][i];
+x.traits.push(fs[i]);
+x.stats.hp*=1.15;x.stats.dmg*=1.15;x.stats.defense*=1.12;x.stats.ki*=1.2;x.stats.speed*=1.08;
+log(`${x.name} transformed into ${fs[i]}! Stats increased.`);
+}
+
+function deleteSelected(){
+let x=c();
+if(!x||x.id===1){log("The Founder cannot be deleted.");return}
+let descendants=g.chars.filter(z=>z.parent===x.id);
+if(descendants.length){
+if(!confirm(`${x.name} has ${descendants.length} direct descendant(s). Delete the character and attach those descendants to ${x.parent||1}?`))return;
+descendants.forEach(z=>z.parent=x.parent||1);
+}
+g.chars=g.chars.filter(z=>z.id!==x.id);
+g.selected=x.parent&&g.chars.some(z=>z.id===x.parent)?x.parent:g.chars[0].id;
+log(`${x.name} was removed from the bloodline.`);
+render();
+}
+
+function save(){localStorage.setItem("pbs_mobile",JSON.stringify(g));log("Saved.")}
+
+function resetGame(){
+if(confirm("Reset the whole world?")){
+localStorage.removeItem("pbs_mobile");
+location.reload();
+}
+}
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"))}
+render();
+</script>
+</body>
+</html>
